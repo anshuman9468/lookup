@@ -84,20 +84,30 @@ class Searcher(val indexDir: File) {
             None
         }
         else {
-            val ontologyPrefix = "http://dbpedia.org/ontology/"
-            //is full class URI
-            if(ontologyClass startsWith ontologyPrefix) {
+            val dbpediaOntologyPrefix = "http://dbpedia.org/ontology/"
+            //is full class URI from ANY ontology (e.g., schema.org, YAGO, UMBEL, DBpedia, etc.)
+            if(ontologyClass.startsWith("http://") || ontologyClass.startsWith("https://")) {
                 Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, ontologyClass.trim)))
             }
-            //abbreviated namespace prefix
+            //abbreviated namespace prefix for DBpedia
             else if(ontologyClass.startsWith("dbpedia:") || ontologyClass.startsWith("dbpedia-owl:")) {
                 val c = ontologyClass.trim.replace("dbpedia:", "").replace("dbpedia-owl:", "")
-                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, ontologyPrefix+c)))
+                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, dbpediaOntologyPrefix+c)))
             }
-            //label given: make camel case and attach namespace
+            //abbreviated namespace prefix for schema.org
+            else if(ontologyClass.startsWith("schema:")) {
+                val c = ontologyClass.trim.replace("schema:", "")
+                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, "http://schema.org/"+c)))
+            }
+            //abbreviated namespace prefix for YAGO
+            else if(ontologyClass.startsWith("yago:")) {
+                val c = ontologyClass.trim.replace("yago:", "")
+                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, "http://dbpedia.org/class/yago/"+c)))
+            }
+            //bare label given: default to DBpedia ontology (backward compatible)
             else {
                 val camel = ontologyClass.trim.split(" ").map(_.capitalize).mkString("")
-                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, ontologyPrefix+camel)))
+                Some(new TermQuery(new Term(LuceneConfig.Fields.CLASS, dbpediaOntologyPrefix+camel)))
             }
         }
     }
