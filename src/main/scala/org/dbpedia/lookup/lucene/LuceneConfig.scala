@@ -33,7 +33,7 @@ object LuceneConfig extends Logging {
     val analyzer = new StandardAnalyzer(version, StopAnalyzer.ENGLISH_STOP_WORDS_SET)
 
     // index writer configuration
-    val indexWriterConfig = new IndexWriterConfig(version, analyzer)
+    def indexWriterConfig = new IndexWriterConfig(version, analyzer)
 
     //HACK!: Analyzer for PrefixSearch. The result is converted back to a string and indexed/search NOT_ANALYZED!
     object PrefixSearchPseudoAnalyzer {

@@ -50,7 +50,7 @@ class Searcher(val indexDir: File) {
         indexSearcher.search(query, null, maxResults, sort).scoreDocs.toList.map(getResult)
     }
 
-    private def getQuery(keyword: String, ontologyClass: String, prefixQuery: Boolean = false): Query = {
+    private[lucene] def getQuery(keyword: String, ontologyClass: String, prefixQuery: Boolean = false): Query = {
         val bq = new BooleanQuery
 
         val decodedKeyword = WikiUtil.wikiDecode(keyword)
@@ -76,7 +76,7 @@ class Searcher(val indexDir: File) {
         bq
     }
 
-    private def getOntologyClassQuery(ontologyClass: String): Option[Query] = {
+    private[lucene] def getOntologyClassQuery(ontologyClass: String): Option[Query] = {
         if(ontologyClass == null || ontologyClass.trim == "") {
             None
         }
